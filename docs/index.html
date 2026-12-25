@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReStudio: Roblox Studio on Linux</title>
+<meta name="description" content="Installs, updates and opens Roblox Studio on Linux, in your own colours.">
+<meta property="og:title" content="ReStudio">
+<meta property="og:description" content="Roblox Studio on Linux, in your own colours.">
+<meta property="og:image" content="https://blsphmicwillow.github.io/restudio/pictures/studio.png">
+<meta name="theme-color" content="#1d1a26">
+<link rel="icon" href="icon.svg">
+<style>
+@font-face { font-family: Rubik; src: url(fonts/Rubik_400Regular.ttf); font-weight: 400; font-display: swap }
+@font-face { font-family: Rubik; src: url(fonts/Rubik_600SemiBold.ttf); font-weight: 600; font-display: swap }
+:root {
+  --accent: #7c3aed;
+  --light: color-mix(in oklab, var(--accent) 55%, white);
+  --ground: color-mix(in oklab, var(--accent) 7%, #18171b);
+  --raised: color-mix(in oklab, var(--accent) 12%, #232127);
+  --line: color-mix(in oklab, var(--accent) 18%, #37343d);
+  --text: #f4f1fa;
+  --quiet: #b9b3c4;
+}
+* { box-sizing: border-box }
+html { scroll-behavior: smooth }
+body { margin: 0; background: var(--ground); color: var(--text); font: 400 1.0625rem/1.65 Rubik, system-ui, sans-serif; transition: background-color .25s }
+a { color: var(--light); text-underline-offset: .2em }
+:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 4px }
+nav, main, footer { width: min(100% - 2.5rem, 62rem); margin-inline: auto }
+nav { display: flex; gap: 1.5rem; align-items: center; padding: 1.25rem 0 }
+nav a { color: var(--quiet); text-decoration: none }
+nav a:hover { color: var(--text) }
+nav a:first-child { margin-right: auto; color: var(--text); font-weight: 600 }
+header { padding: 3rem 0 3.5rem; text-align: center }
+.bricks { width: 11rem; height: 11rem }
+.bricks path { transition: fill .25s, stroke .25s }
+.top { fill: var(--light); stroke: var(--light) }
+.foot { fill: var(--accent); stroke: var(--accent) }
+h1, h2 { line-height: 1.15; font-weight: 600; text-wrap: balance; margin: 0 }
+h1 { font-size: clamp(2.25rem, 6vw, 3.5rem); letter-spacing: -.02em; margin-top: 1rem }
+h2 { font-size: 1.625rem; margin-bottom: .75rem }
+p { margin: 0 0 1rem; max-width: 62ch }
+header p { margin: 1rem auto 1.75rem; color: var(--quiet); font-size: 1.1875rem; max-width: 46ch }
+/* The same brick ReStudio puts over Studio's "Sign in" button. */
+.go { position: relative; display: inline-block; min-width: 12.5rem; margin: 1rem .5rem .75rem; padding: .8rem 1.5rem; border-radius: 6px; color: #fff; font-weight: 600; text-decoration: none;
+  --face: var(--accent);
+  --edge: color-mix(in oklab, var(--face) 58%, black);
+  background: linear-gradient(color-mix(in oklab, var(--face) 90%, white), var(--face));
+  box-shadow: 0 6px 0 var(--edge), 0 8px 26px color-mix(in srgb, var(--face) 45%, transparent);
+  transition: transform .08s, box-shadow .08s, filter .15s }
+.go::before { content: ""; position: absolute; inset: -6px 0 auto; height: 6px;
+  background: linear-gradient(90deg, transparent 25%, color-mix(in oklab, var(--face) 90%, white) 25% 75%, transparent 75%) 0 0 / calc(100% / 6) 100% }
+.go:hover { filter: brightness(1.1) }
+.go:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--edge) }
+.go.plain { --face: color-mix(in oklab, var(--accent) 22%, #3a3644) }
+figure { margin: 0 }
+img { display: block; max-width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line) }
+figcaption { color: var(--quiet); font-size: .9375rem; margin-top: .6rem }
+section { padding: 4.5rem 0 0 }
+.side { display: grid; grid-template-columns: 5fr 7fr; gap: 2.5rem; align-items: center }
+.flip { grid-template-columns: 7fr 5fr }
+ol { padding-left: 1.4rem; margin: 0 }
+li::marker { color: var(--light); font-weight: 600 }
+li pre { margin-bottom: 1rem }
+.side > *, .pair > * { min-width: 0 }
+.side p:last-child { margin-bottom: 0 }
+fieldset { border: 0; padding: 0; margin: 1.25rem 0 0; display: flex; flex-wrap: wrap; gap: .6rem }
+legend { padding: 0; margin-bottom: .6rem; color: var(--quiet); font-size: .9375rem }
+fieldset label { position: relative; width: 2.25rem; height: 2.25rem }
+fieldset input { appearance: none; width: 100%; height: 100%; margin: 0; border-radius: 50%; background: var(--c); border: 3px solid var(--ground); outline: 2px solid transparent; cursor: pointer }
+fieldset input:checked { outline-color: var(--light) }
+fieldset input:focus-visible { outline-color: #fff; border-radius: 50% }
+pre { background: var(--raised); border: 1px solid var(--line); border-radius: 10px; padding: 1.1rem 1.25rem; overflow-x: auto; font: .9375rem/1.6 ui-monospace, monospace; margin: 0 0 1rem }
+code { font-family: ui-monospace, monospace; font-size: .9375em }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem }
+details { border-top: 1px solid var(--line); padding: 1rem 0 }
+details:last-of-type { border-bottom: 1px solid var(--line) }
+summary { cursor: pointer; font-weight: 600 }
+details p { margin: .6rem 0 0; color: var(--quiet) }
+footer { padding: 3.5rem 0 3rem; color: var(--quiet); font-size: .9375rem }
+@media (max-width: 46rem) { .side, .flip, .pair { grid-template-columns: 1fr } header { padding-top: 1.5rem } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important } }
+</style>
+</head>
+<body>
+<nav aria-label="Main">
+  <a href="#top">ReStudio</a>
+  <a href="#build">How to build</a>
+  <a href="#questions">Questions</a>
+  <a href="https://github.com/blsphmicwillow/restudio">GitHub</a>
+</nav>
+<main id="top">
+  <header>
+    <svg class="bricks" viewBox="0 0 128 128" role="img" aria-label="ReStudio's icon: two interlocking bricks"><g transform="rotate(-10 64 64)" stroke-width="8" stroke-linejoin="round"><path class="top" d="M22 30h12V20h16v10h28V20h16v10h12v36H73V52H22z"/><path class="foot" d="M106 106H22V70h33v14h51z"/></g></svg>
+    <h1>Roblox Studio, at home on Linux</h1>
+    <p>ReStudio installs Studio, keeps it current, and paints it in your own colours.</p>
+    <a class="go" href="#build">Build ReStudio</a>
+    <a class="go plain" href="https://github.com/blsphmicwillow/restudio">See the source</a>
+  </header>
+  <figure>
+    <img src="pictures/studio.png" width="1280" height="891" alt="Roblox Studio on Linux with purple-tinted panels, a ReStudio item in the menu bar, and a small castle in the open place">
+    <figcaption>Studio with purple panels, and ReStudio in its menu bar.</figcaption>
+  </figure>
+  <section class="side">
+    <div>
+      <h2>Pick a colour</h2>
+      <p>Turn the wheel and a small Studio shows the result as you drag. Panels can be grey, tinted or black.</p>
+      <p>Studio wears the new colour the next time it opens.</p>
+      <fieldset>
+        <legend>Try one on this page</legend>
+        <label><input type="radio" name="colour" aria-label="Purple" value="#7c3aed" style="--c:#7c3aed" checked></label>
+        <label><input type="radio" name="colour" aria-label="Pink" value="#db2777" style="--c:#db2777"></label>
+        <label><input type="radio" name="colour" aria-label="Red" value="#dc2626" style="--c:#dc2626"></label>
+        <label><input type="radio" name="colour" aria-label="Orange" value="#c2410c" style="--c:#c2410c"></label>
+        <label><input type="radio" name="colour" aria-label="Green" value="#15803d" style="--c:#15803d"></label>
+        <label><input type="radio" name="colour" aria-label="Teal" value="#0f766e" style="--c:#0f766e"></label>
+        <label><input type="radio" name="colour" aria-label="Blue" value="#335fff" style="--c:#335fff"></label>
+      </fieldset>
+    </div>
+    <img src="pictures/settings.png" width="880" height="600" loading="lazy" alt="ReStudio's settings: a colour wheel beside a small preview of Studio">
+  </section>
+  <section class="side flip">
+    <img src="pictures/signin.png" width="1280" height="891" loading="lazy" alt="Studio's sign-in page with a purple button and background, titled ROBLOX ReStudio">
+    <div>
+      <h2>It starts at the sign-in page</h2>
+      <p>The first thing you see is already yours: a purple button, a violet background and the ReStudio name.</p>
+      <p>You sign in to Roblox itself, in your own browser or with a code from another device.</p>
+    </div>
+  </section>
+  <section>
+    <h2>New versions arrive on their own</h2>
+    <p>While Studio is open, ReStudio checks for a new version every five minutes and prepares it in the background. It never touches the Studio you are working in. If a new version is broken, the previous one is still there.</p>
+    <div class="pair">
+      <figure><img src="pictures/versions.png" width="880" height="600" loading="lazy" alt="The Versions page with the installed Studio versions"><figcaption>Every installed version, with a way back.</figcaption></figure>
+      <figure><img src="pictures/log.png" width="880" height="600" loading="lazy" alt="The Log page with Studio's messages"><figcaption>Studio's log, when something goes wrong.</figcaption></figure>
+    </div>
+  </section>
+  <section class="side">
+    <div>
+      <h2>How much memory it takes</h2>
+      <p>About 2.8 GiB on Studio's start page, with Studio, its browser and Wine all counted. A place adds to that: one took 4.4 GB in total.</p>
+    </div>
+    <img src="pictures/memory.png" width="403" height="62" loading="lazy" alt="System monitor: ROBLOX ReStudio, 0.6% CPU, 2.8 GiB memory">
+  </section>
+  <section id="build">
+    <h2>How to build</h2>
+    <ol>
+      <li><p>Install <a href="https://rustup.rs">Rust</a>. It picks the right version for this project by itself.</p></li>
+      <li><p>Install the other tools. On Arch Linux:</p>
+        <pre><code>sudo pacman -S --needed base-devel git cmake wayland libx11 libxcb \
+  libxkbcommon libxkbcommon-x11 fontconfig</code></pre>
+        <p>Other systems need a C compiler, CMake, and the development files for Wayland, X11, xkbcommon and fontconfig.</p></li>
+      <li><p>Build ReStudio and put it where your system finds it:</p>
+        <pre><code>git clone https://github.com/blsphmicwillow/restudio
+cd restudio
+cargo build --release
+install -Dm755 target/release/restudio ~/.local/bin/restudio</code></pre></li>
+      <li><p>Start it with <code>restudio</code>. The first start downloads Studio and Wine, and adds ReStudio to your menu.</p></li>
+    </ol>
+  </section>
+  <section id="questions">
+    <h2>Questions</h2>
+    <details><summary>Does it use Wine?</summary><p>Yes. Roblox only makes Studio for Windows and macOS. ReStudio itself is a Linux program written in Rust. It sets up Wine for you and keeps it out of sight.</p></details>
+    <details><summary>Does it change Studio?</summary><p>For your colours, yes: two characters in Studio's program file, so it reads its theme from a file ReStudio can edit. That breaks Roblox's signature on the file, and Roblox may not allow it. Choose blue and grey panels before the first start and the program stays as Roblox made it.</p></details>
+    <details><summary>Why are some buttons still blue?</summary><p>Those belong to plugins that Roblox signs, such as the Toolbox. ReStudio leaves them alone.</p></details>
+    <details><summary>Studio closed with "Device removed". What now?</summary><p>This is a known problem that is still open. On one NVIDIA card, Studio sometimes loses the graphics card while a place loads. Opening the place again usually works, and Studio keeps its automatic saves.</p></details>
+    <details><summary>Which systems does it run on?</summary><p>It has been used on Arch Linux with KDE on Wayland and an NVIDIA card. Other desktops have not been tried yet, and reports are welcome on <a href="https://github.com/blsphmicwillow/restudio/issues">GitHub</a>.</p></details>
+  </section>
+</main>
+<footer>
+  <p>ReStudio is free software under the <a href="https://github.com/blsphmicwillow/restudio/blob/main/LICENSE">GPL 3.0</a>. Thanks to <a href="https://vinegarhq.org">VinegarHQ</a>, who showed what Studio needs under Wine and whose Wine builds ReStudio uses.</p>
+  <p>Roblox is a trademark of Roblox Corporation. ReStudio is not affiliated with Roblox Corporation.</p>
+</footer>
+<script>
+document.querySelector('fieldset').addEventListener('change', e =>
+  document.documentElement.style.setProperty('--accent', e.target.value))
+</script>
+</body>
+</html>
